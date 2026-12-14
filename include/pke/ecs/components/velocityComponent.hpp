@@ -12,7 +12,7 @@ namespace pke
         {
             bool enabled = true;
 
-            float vx, vy;
+            float vx = 0.0f, vy = 0.0f;
         };
     } // namespace pke::ecs::components
 }
