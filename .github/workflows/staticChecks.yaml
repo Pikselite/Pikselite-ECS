@@ -1,0 +1,55 @@
+name: Static Checks
+run-name: ${{github.event_name}}-${{github.actor}}-${{github.run_id}}
+
+on:
+    push:
+        branches-ignore:
+            - "ga-ignore-*"
+    pull_request:
+        branches-ignore:
+            - "ga-ignore-*"
+
+
+jobs:
+    static_checks:
+        runs-on: windows-latest
+
+        steps:
+            - name: Checkout repo
+              uses: actions/checkout@v4
+
+            - name: Verify formatting
+              shell: bash
+              run: |
+                CLANG_FORMAT="/c/Program Files/LLVM/bin/clang-format.exe"
+
+                while IFS= read -r file; do
+                  "$CLANG_FORMAT" -i --style=file "$file"
+                done < <(git ls-files '*.cpp' '*.hpp' '*.h')
+
+                git diff --exit-code
+
+            # - name: Run clang-tidy
+            #   run: |
+            #     for /r src %%f in (*.cpp) do clang-tidy "%%f" -p build
+            #     for /r interface %%f in (*.cpp) do clang-tidy "%%f" -p build
+            #     for /r tests %%f in (*.cpp) do clang-tidy "%%f" -p build
+            #   shell: cmd
+
+            - name: Run cppcheck
+              shell: cmd
+              run: |
+                cppcheck \
+                --enable=all \
+                --inconclusive \
+                --std=c++20 \
+                --force \
+                --quiet \
+                --error-exitcode=1 \
+                --template=gcc \
+                --suppress=missingIncludeSystem \
+                --suppress=unusedFunction \
+                --suppress=checkersReport \
+                -I include \
+                src \
+                tests
