@@ -109,7 +109,7 @@ namespace pke {
                 return array->has(entity);
             }
 
-            void entityDestroyed(EntityID entity)
+            void entityDestroyed(EntityID entity) const
             {
                 for (auto const& pair : mComponentArrays)
                 {
