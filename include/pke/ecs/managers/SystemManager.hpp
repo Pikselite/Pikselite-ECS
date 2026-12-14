@@ -22,7 +22,7 @@ namespace pke
 
             void entitySignatureChanged(EntityID entity, const Signature& entitySignature);
 
-            void entityDestroyed(EntityID entity);
+            void entityDestroyed(EntityID entity) const;
 
             void shutdownAll()
             {

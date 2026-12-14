@@ -5,7 +5,7 @@ namespace pke
 {
     namespace ecs
     {
-        void SystemManager::entityDestroyed(EntityID entity)
+        void SystemManager::entityDestroyed(EntityID entity) const
         {
             for (auto const& pair : systemsMap)
             {
