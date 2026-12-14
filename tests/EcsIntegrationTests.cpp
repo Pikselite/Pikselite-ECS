@@ -197,7 +197,7 @@ TEST(SystemManagerTests, EntitiesAreMatchedAndUnmatchedBySignature)
     componentManager.registerComponent<Velocity>();
 
     SystemManager systemManager;
-    RecordingSystem& system = systemManager.addSystem<RecordingSystem>();
+    const RecordingSystem& system = systemManager.addSystem<RecordingSystem>();
 
     Signature transformOnly;
     transformOnly.set(componentManager.getComponentType<Transform>());
@@ -222,7 +222,7 @@ TEST(SystemManagerTests, EntityDestroyedErasesItFromEverySystem)
     componentManager.registerComponent<Transform>();
 
     SystemManager systemManager;
-    RecordingSystem& system = systemManager.addSystem<RecordingSystem>();
+    const RecordingSystem& system = systemManager.addSystem<RecordingSystem>();
 
     Signature signature;
     signature.set(componentManager.getComponentType<Transform>());
@@ -300,7 +300,7 @@ TEST(EcsIntegrationTests, MoveSystemMovesMatchingEntities)
     moveSignature.set(componentManager.getComponentType<Transform>());
     moveSignature.set(componentManager.getComponentType<Velocity>());
     systemManager.setSignature<MoveSystem>(moveSignature);
-    MoveSystem& moveSystem = systemManager.addSystem<MoveSystem>();
+    const MoveSystem& moveSystem = systemManager.addSystem<MoveSystem>();
 
     // Keep signatures and system membership in sync on every component change,
     // exactly as the README's example does.
