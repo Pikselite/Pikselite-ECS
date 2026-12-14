@@ -13,9 +13,9 @@ namespace pke
         {
             bool enabled = true;
 
-            float x, y;
-            float rotation;
-            float scaleX, scaleY;
+            float x = 0.0f, y = 0.0f;
+            float rotation = 0.0f;
+            float scaleX = 1.0f, scaleY = 1.0f;
 
             // Previous frame position, used to compute movement delta
             float prevX = 0.0f, prevY = 0.0f;
