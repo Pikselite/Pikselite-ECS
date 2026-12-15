@@ -36,32 +36,42 @@ jobs:
       - name: Verify Cppcheck installation
         shell: pwsh
         run: |
-          Write-Host "Cppcheck executable:"
-          where.exe cppcheck
+          $cppcheck = "C:\Program Files\Cppcheck\cppcheck.exe"
 
-          Write-Host "Cppcheck version:"
-          cppcheck --version
+          if (-not (Test-Path $cppcheck)) {
+            throw "Cppcheck executable not found: $cppcheck"
+          }
 
-          $exe = (Get-Command cppcheck -ErrorAction Stop).Source
-          Write-Host "Selected executable: $exe"
+          Write-Host "Cppcheck executable: $cppcheck"
 
-          Write-Host "Checking for std.cfg:"
-          Get-ChildItem "C:\Program Files\Cppcheck" -Filter std.cfg -Recurse -ErrorAction SilentlyContinue
+          & $cppcheck --version
+
+          if (-not (Test-Path "C:\Program Files\Cppcheck\cfg\std.cfg")) {
+            throw "Cppcheck configuration file std.cfg not found!"
+          }
+
+          Write-Host "Cppcheck configuration file found."
 
       - name: Run cppcheck
-        shell: cmd
+        shell: pwsh
         run: |
-          cppcheck ^
-            --enable=all ^
-            --inconclusive ^
-            --std=c++20 ^
-            --force ^
-            --quiet ^
-            --error-exitcode=1 ^
-            --template=gcc ^
-            --suppress=missingIncludeSystem ^
-            --suppress=unusedFunction ^
-            --suppress=checkersReport ^
-            -I include ^
-            src ^
+          $cppcheck = "C:\Program Files\Cppcheck\cppcheck.exe"
+
+          & $cppcheck `
+            --enable=all `
+            --inconclusive `
+            --std=c++20 `
+            --force `
+            --quiet `
+            --error-exitcode=1 `
+            --template=gcc `
+            --suppress=missingIncludeSystem `
+            --suppress=unusedFunction `
+            --suppress=checkersReport `
+            -I include `
+            src `
             tests
+
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
