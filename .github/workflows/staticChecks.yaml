@@ -1,55 +1,67 @@
 name: Static Checks
-run-name: ${{github.event_name}}-${{github.actor}}-${{github.run_id}}
+run-name: ${{ github.event_name }}-${{ github.actor }}-${{ github.run_id }}
 
 on:
-    push:
-        branches-ignore:
-            - "ga-ignore-*"
-    pull_request:
-        branches-ignore:
-            - "ga-ignore-*"
-
+  push:
+    branches-ignore:
+      - "ga-ignore-*"
+  pull_request:
+    branches-ignore:
+      - "ga-ignore-*"
 
 jobs:
-    static_checks:
-        runs-on: windows-latest
+  static_checks:
+    runs-on: windows-latest
 
-        steps:
-            - name: Checkout repo
-              uses: actions/checkout@v4
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
 
-            - name: Verify formatting
-              shell: bash
-              run: |
-                CLANG_FORMAT="/c/Program Files/LLVM/bin/clang-format.exe"
+      - name: Verify formatting
+        shell: bash
+        run: |
+          CLANG_FORMAT="/c/Program Files/LLVM/bin/clang-format.exe"
 
-                while IFS= read -r file; do
-                  "$CLANG_FORMAT" -i --style=file "$file"
-                done < <(git ls-files '*.cpp' '*.hpp' '*.h')
+          while IFS= read -r file; do
+            "$CLANG_FORMAT" -i --style=file "$file"
+          done < <(git ls-files '*.cpp' '*.hpp' '*.h')
 
-                git diff --exit-code
+          git diff --exit-code
 
-            # - name: Run clang-tidy
-            #   run: |
-            #     for /r src %%f in (*.cpp) do clang-tidy "%%f" -p build
-            #     for /r interface %%f in (*.cpp) do clang-tidy "%%f" -p build
-            #     for /r tests %%f in (*.cpp) do clang-tidy "%%f" -p build
-            #   shell: cmd
+      - name: Install Cppcheck
+        shell: pwsh
+        run: |
+          choco install cppcheck --yes --no-progress
 
-            - name: Run cppcheck
-              shell: cmd
-              run: |
-                cppcheck ^
-                  --enable=all ^
-                  --inconclusive ^
-                  --std=c++20 ^
-                  --force ^
-                  --quiet ^
-                  --error-exitcode=1 ^
-                  --template=gcc ^
-                  --suppress=missingIncludeSystem ^
-                  --suppress=unusedFunction ^
-                  --suppress=checkersReport ^
-                  -I include ^
-                  src ^
-                  tests
+      - name: Verify Cppcheck installation
+        shell: pwsh
+        run: |
+          Write-Host "Cppcheck executable:"
+          where.exe cppcheck
+
+          Write-Host "Cppcheck version:"
+          cppcheck --version
+
+          $exe = (Get-Command cppcheck -ErrorAction Stop).Source
+          Write-Host "Selected executable: $exe"
+
+          Write-Host "Checking for std.cfg:"
+          Get-ChildItem "C:\Program Files\Cppcheck" -Filter std.cfg -Recurse -ErrorAction SilentlyContinue
+
+      - name: Run cppcheck
+        shell: cmd
+        run: |
+          cppcheck ^
+            --enable=all ^
+            --inconclusive ^
+            --std=c++20 ^
+            --force ^
+            --quiet ^
+            --error-exitcode=1 ^
+            --template=gcc ^
+            --suppress=missingIncludeSystem ^
+            --suppress=unusedFunction ^
+            --suppress=checkersReport ^
+            -I include ^
+            src ^
+            tests
