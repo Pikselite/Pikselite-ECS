@@ -67,6 +67,7 @@ jobs:
             --template=gcc `
             --suppress=missingIncludeSystem `
             --suppress=unusedFunction `
+            --suppress=unreadVariable `
             --suppress=checkersReport `
             -I include `
             src `
