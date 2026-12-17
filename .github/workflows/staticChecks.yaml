@@ -57,23 +57,30 @@ jobs:
         run: |
           $cppcheck = "C:\Program Files\Cppcheck\cppcheck.exe"
 
+          $headers = Get-ChildItem include -Recurse -File |
+              Where-Object { $_.Extension -in @(".h", ".hpp") } |
+              ForEach-Object { $_.FullName }
+
+          $sources = Get-ChildItem src, tests -Recurse -File |
+              Where-Object { $_.Extension -in @(".c", ".cpp") } |
+              ForEach-Object { $_.FullName }
+
           & $cppcheck `
-            --enable=all `
-            --inconclusive `
-            --std=c++20 `
-            --check-level=exhaustive `
-            --force `
-            --error-exitcode=1 `
-            --template=gcc `
-            --suppress=missingIncludeSystem `
-            --suppress=unusedFunction `
-            --suppress=unreadVariable `
-            --suppress=checkersReport `
-            -I include `
-            include `
-            src `
-            tests
+              --enable=all `
+              --inconclusive `
+              --std=c++20 `
+              --check-level=exhaustive `
+              --force `
+              --error-exitcode=1 `
+              --template=gcc `
+              --suppress=missingIncludeSystem `
+              --suppress=unusedFunction `
+              --suppress=unreadVariable `
+              --suppress=checkersReport `
+              -I include `
+              $headers `
+              $sources
 
           if ($LASTEXITCODE -ne 0) {
-            exit $LASTEXITCODE
+              exit $LASTEXITCODE
           }
