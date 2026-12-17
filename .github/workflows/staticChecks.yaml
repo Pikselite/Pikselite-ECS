@@ -69,7 +69,8 @@ jobs:
             --suppress=unusedFunction `
             --suppress=unreadVariable `
             --suppress=checkersReport `
-            -I include `
+            -I `
+            include `
             src `
             tests
 
