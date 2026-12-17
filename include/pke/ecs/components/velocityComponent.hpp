@@ -10,7 +10,7 @@ namespace ecs::components {
 struct Velocity {
   bool enabled = true;
 
-  float vx = 0.0f, vy = 0.0f;
+  float vx, vy;
 };
 } // namespace ecs::components
 } // namespace pke
