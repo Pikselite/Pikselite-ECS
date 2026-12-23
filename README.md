@@ -159,7 +159,7 @@ include/pke/ecs/            Public headers
   managers/                 EntityManager, ComponentManager, SystemManager
 src/                        EntityManager.cpp, systemManager.cpp
 cmake/                      Installed CMake package config
-tests/                      Test suite (placeholder)
+tests/                      Test suite (GoogleTest + CTest, see docs/testing.md)
 ```
 
 ## Building from source
@@ -168,12 +168,17 @@ Requirements: CMake 3.21+ and a C++17 compiler.
 
 ```bash
 cmake -B build -DPKE_ECS_BUILD_TESTS=ON
-cmake --build build
-ctest --test-dir build --output-on-failure
+cmake --build build --config Debug
+ctest --test-dir build -C Debug --output-on-failure
 ```
 
-`PKE_ECS_BUILD_TESTS` defaults to `OFF`, and the test suite is currently a
-placeholder, so no test targets are registered yet. To install:
+On a single-config generator (Makefiles, Ninja), drop `--config Debug` and
+`-C Debug`.
+
+`PKE_ECS_BUILD_TESTS` defaults to `OFF`; enabling it builds the GoogleTest
+suite and registers every `TEST()` with CTest. The first configure needs network
+access to fetch GoogleTest, which is then cached in `build/_deps/`. See
+[`docs/testing.md`](./docs/testing.md) for the full testing guide. To install:
 
 ```bash
 cmake --install build --prefix <install-prefix>
@@ -182,7 +187,8 @@ cmake --install build --prefix <install-prefix>
 ## Contributing
 
 Contributions are welcome — see [`CONTRIBUTING.md`](./CONTRIBUTING.md) for setup,
-coding conventions, and the pull request workflow.
+coding conventions, and the pull request workflow, and
+[`docs/testing.md`](./docs/testing.md) for writing and running tests.
 
 ## License
 
