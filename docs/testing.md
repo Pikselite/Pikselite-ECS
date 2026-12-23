@@ -15,6 +15,21 @@ ctest --test-dir build -C Debug --output-on-failure
 On a single-config generator (Makefiles, Ninja) drop `--config Debug` and
 `-C Debug`.
 
+## At a glance
+
+- **Where tests live:** in `tests/`, one `<Area>Tests.cpp` file per area of
+  behavior. `tests/CMakeLists.txt` builds them into the `pke_ecs_tests` target
+  and registers each test with CTest; register any new file in
+  `add_executable(pke_ecs_tests ...)`.
+- **How you name them:** files use `PascalCaseTests.cpp`, suites use
+  `<TypeOrFeature>Tests`, and test names are behavior statements (e.g.
+  `InsertRejectsDuplicates`, not `TestInsert2`). A failing name should read like
+  a bug report. See [4.2 Naming](#42-naming) for details.
+- **When you write them:** whenever you change behavior — add tests for new
+  features, add a regression test alongside every bug fix, and update existing
+  tests when behavior intentionally changes. Rebuild and run the suite (in
+  Debug, and in Release when relevant) before committing or opening a PR.
+
 ---
 
 ## 1. Prerequisites
@@ -77,6 +92,10 @@ target_link_libraries(pke_ecs_tests
 include(GoogleTest)
 gtest_discover_tests(pke_ecs_tests)
 ```
+
+The snippet above is abridged; the real `tests/CMakeLists.txt` also demotes
+GoogleTest's include directories to regular includes on MSVC so a machine-wide
+vcpkg copy cannot shadow the pinned version.
 
 Key points:
 
