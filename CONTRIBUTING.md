@@ -20,24 +20,30 @@ No dependency setup script is required: `pke-ecs` has no external dependencies.
 
 ## Build and Test
 
-1. Configure and build the library:
+1. Configure and build with tests enabled:
 
    ```bash
    cmake -B build -DPKE_ECS_BUILD_TESTS=ON
    cmake --build build --config Debug
    ```
 
-   `PKE_ECS_BUILD_TESTS` defaults to `OFF`. The `tests/` directory is currently a
-   placeholder, so no test targets are registered yet; when adding tests, provide
-   a `tests/CMakeLists.txt` that registers them with CTest.
+   `PKE_ECS_BUILD_TESTS` defaults to `OFF`. Enabling it builds `pke_ecs_tests`
+   from `tests/` (GoogleTest + CTest). The first configure needs network access
+   to fetch GoogleTest; afterwards it is cached in `build/_deps/`.
 
 2. Run the test suite:
 
    ```bash
-   ctest --test-dir build --output-on-failure
+   ctest --test-dir build -C Debug --output-on-failure
    ```
 
-3. If you enable tests, ensure they all pass before committing.
+   On a single-config generator (Makefiles, Ninja), drop `--config Debug` and
+   `-C Debug`.
+
+3. Add or update tests with any behavior change and make sure the whole suite
+   passes before committing (in Debug and, when relevant, Release). See
+   [`docs/testing.md`](./docs/testing.md) for where tests live, how they are
+   named, when to write them, and the full testing workflow.
 
 ## Making Changes
 
@@ -56,6 +62,9 @@ No dependency setup script is required: `pke-ecs` has no external dependencies.
 - File naming: `PascalCase`.
 - Folder naming: `camelCase`.
 - Language level: C++17.
+- Test files: `PascalCaseTests.cpp` in `tests/`, with `<TypeOrFeature>Tests`
+  suites and behavior-statement test names; see
+  [`docs/testing.md`](./docs/testing.md).
 - Match the formatting and style of the surrounding code.
 
 ## Commit Guidelines
