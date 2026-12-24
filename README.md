@@ -190,6 +190,14 @@ Contributions are welcome — see [`CONTRIBUTING.md`](./CONTRIBUTING.md) for set
 coding conventions, and the pull request workflow, and
 [`docs/testing.md`](./docs/testing.md) for writing and running tests.
 
+## Thanks
+
+We would like to thank all contributors and users of this project.
+
+- [JsuisSayker](https://github.com/JsuisSayker)
+- [arthurgauffre](https://github.com/arthurgauffre)
+- ...
+
 ## License
 
 [MIT](./LICENSE)
