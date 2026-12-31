@@ -1,0 +1,86 @@
+name: Static Checks
+run-name: ${{ github.event_name }}-${{ github.actor }}-${{ github.run_id }}
+
+on:
+  push:
+    branches-ignore:
+      - "ga-ignore-*"
+  pull_request:
+    branches-ignore:
+      - "ga-ignore-*"
+
+jobs:
+  static_checks:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Verify formatting
+        shell: bash
+        run: |
+          CLANG_FORMAT="/c/Program Files/LLVM/bin/clang-format.exe"
+
+          while IFS= read -r file; do
+            "$CLANG_FORMAT" -i --style=file "$file"
+          done < <(git ls-files '*.cpp' '*.hpp' '*.h')
+
+          git diff --exit-code
+
+      - name: Install Cppcheck
+        shell: pwsh
+        run: |
+          choco install cppcheck --yes --no-progress
+
+      - name: Verify Cppcheck installation
+        shell: pwsh
+        run: |
+          $cppcheck = "C:\Program Files\Cppcheck\cppcheck.exe"
+
+          if (-not (Test-Path $cppcheck)) {
+            throw "Cppcheck executable not found: $cppcheck"
+          }
+
+          Write-Host "Cppcheck executable: $cppcheck"
+
+          & $cppcheck --version
+
+          if (-not (Test-Path "C:\Program Files\Cppcheck\cfg\std.cfg")) {
+            throw "Cppcheck configuration file std.cfg not found!"
+          }
+
+          Write-Host "Cppcheck configuration file found."
+
+      - name: Run cppcheck
+        shell: pwsh
+        run: |
+          $cppcheck = "C:\Program Files\Cppcheck\cppcheck.exe"
+
+          $headers = Get-ChildItem include -Recurse -File |
+              Where-Object { $_.Extension -in @(".h", ".hpp") } |
+              ForEach-Object { $_.FullName }
+
+          $sources = Get-ChildItem src, tests -Recurse -File |
+              Where-Object { $_.Extension -in @(".c", ".cpp") } |
+              ForEach-Object { $_.FullName }
+
+          & $cppcheck `
+              --enable=all `
+              --inconclusive `
+              --std=c++20 `
+              --check-level=exhaustive `
+              --force `
+              --error-exitcode=1 `
+              --template=gcc `
+              --suppress=missingIncludeSystem `
+              --suppress=unusedFunction `
+              --suppress=unreadVariable `
+              --suppress=checkersReport `
+              -I include `
+              $headers `
+              $sources
+
+          if ($LASTEXITCODE -ne 0) {
+              exit $LASTEXITCODE
+          }
