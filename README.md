@@ -196,6 +196,7 @@ We would like to thank all contributors and users of this project.
 
 - [JsuisSayker](https://github.com/JsuisSayker)
 - [arthurgauffre](https://github.com/arthurgauffre)
+- [Cedric-VILLEMONAIS](https://github.com/Cedric-VILLEMONAIS)
 - ...
 
 ## License
